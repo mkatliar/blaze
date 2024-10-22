@@ -94,6 +94,9 @@ class DenseTest
    template< typename Type >
    void testRandom();
 
+   template< typename Type >
+   void testQReconstruction();
+
    void testGeneral();
    void testSymmetric();
    void testHermitian();
@@ -120,6 +123,29 @@ class DenseTest
 //*************************************************************************************************
 
 
+//=================================================================================================
+//
+//  HELPER CLASSES/FUNCTIONS
+//
+//=================================================================================================
+namespace detail {
+   template <typename ST>
+   inline ST qrDecompositionTolerance();
+
+
+   template <>
+   inline float qrDecompositionTolerance<float>()
+   {
+      return 1e-8;
+   }
+
+
+   template <>
+   inline double qrDecompositionTolerance<double>()
+   {
+      return 1e-8;
+   }
+}
 
 
 //=================================================================================================
@@ -178,6 +204,76 @@ void DenseTest::testRandom()
 //*************************************************************************************************
 
 
+//*************************************************************************************************
+/*!\brief Test of the QR decomposition with a randomly initialized matrix of the given type.
+//
+// \return void
+// \exception std::runtime_error Error detected.
+//
+// This function tests the dense matrix QR decomposition for a randomly initialized matrix of the
+// given type. In case an error is detected, a \a std::runtime_error exception is thrown.
+*/
+template< typename Type >
+void DenseTest::testQReconstruction()
+{
+#if BLAZETEST_MATHTEST_LAPACK_MODE
+
+   test_ = "QR decomposition";
+
+   using MT = blaze::RemoveAdaptor_t<Type>;
+   using ET = blaze::ElementType_t<MT>;
+
+   const size_t m = 12;
+   const size_t n = blaze::IsSquare<Type>::value ? m : 2;
+
+   Type A;
+   resize( A, m, n );
+   randomize( A );
+
+   // Test for all valid numbers of reconstructed Q columns
+   for (size_t p = blaze::min(m, n); p <= m; ++p)
+   {
+      MT Q, R;
+      blaze::qr( A, Q, R, p );
+
+      const MT QR( Q*R );
+
+      // std::cout 
+      //    << "A = \n" << A << "\n"
+      //    << "Q = \n" << Q << "\n"
+      //    << "R = \n" << R << "\n"
+      //    << "Q*R = \n" << Q * R << "\n"
+      //    << "A-Q*R = \n" << A - Q * R << "\n"
+      //    << "Q'*Q = \n" << trans(Q) * Q << "\n";
+
+      // if( maxNorm(QR - A) > qrDecompositionTolerance<ET>()
+      // || maxtrans(Q) * Q - blaze::IdentityMatrix<ET>(m) )
+      if( QR != A || trans(Q) * Q != blaze::IdentityMatrix<ET>(p) ) {
+         std::ostringstream oss;
+         oss << " Test: " << test_ << "\n"
+            << " Error: QR decomposition failed\n"
+            << " Details:\n"
+            << "   Matrix type:\n"
+            << "     " << typeid( Type ).name() << "\n"
+            << "   Element type:\n"
+            << "     " << typeid( blaze::ElementType_t<Type> ).name() << "\n"
+            << "   Result:\n" << QR << "\n"
+            << "   Expected result:\n" << A << "\n"
+            << "   Q orthonormality residual:\n" << trans(Q) * Q - blaze::IdentityMatrix<ET>(p) << "\n"
+            << "   A = \n" << A << "\n"
+            << "   Q = \n" << Q << "\n"
+            << "   R = \n" << R << "\n"
+            << "   Q*R = \n" << Q * R << "\n"
+            << "   A-Q*R = \n" << A - Q * R << "\n"
+            << "   Q'*Q = \n" << trans(Q) * Q << "\n"
+            << "   p = " << p << "\n";
+         throw std::runtime_error( oss.str() );
+      }
+   }
+   
+#endif
+}
+//*************************************************************************************************
 
 
 //=================================================================================================

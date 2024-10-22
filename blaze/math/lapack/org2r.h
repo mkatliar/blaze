@@ -50,6 +50,7 @@
 #include <blaze/math/expressions/DenseMatrix.h>
 #include <blaze/math/lapack/clapack/orgl2.h>
 #include <blaze/math/lapack/clapack/org2r.h>
+#include <blaze/math/lapack/clapack/orgr2.h>
 #include <blaze/util/Assert.h>
 #include <blaze/util/constraints/Builtin.h>
 #include <blaze/util/NumericCast.h>
@@ -68,6 +69,9 @@ namespace blaze {
 //@{
 template< typename MT, bool SO >
 void org2r( DenseMatrix<MT,SO>& A, const ElementType_t<MT>* tau );
+
+template< typename MT, bool SO >
+void org2r( DenseMatrix<MT,SO>& A, blas_int_t k, const ElementType_t<MT>* tau );
 //@}
 //*************************************************************************************************
 
@@ -143,6 +147,87 @@ inline void org2r( DenseMatrix<MT,SO>& A, const ElementType_t<MT>* tau )
    }
    else {
       orgl2( k, n, k, (*A).data(), lda, tau, work.get(), &info );
+   }
+
+   BLAZE_INTERNAL_ASSERT( info == 0, "Invalid argument for Q reconstruction" );
+}
+//*************************************************************************************************
+
+
+//*************************************************************************************************
+/*!\brief LAPACK kernel for the reconstruction of the orthogonal matrix Q from a QR decomposition.
+// \ingroup lapack_decomposition
+//
+// \param A The decomposed matrix.
+// \param k The number of elementary reflectors whose product defines the matrix Q; \a m >= \a k >= 0.
+// \param tau Array for the scalar factors of the elementary reflectors; size >= \a k.
+// \return void
+//
+// This function reconstructs the orthogonal matrix \a Q of a QR decomposition based on the LAPACK
+// org2r() functions from matrices that have already been QR factorized by the geqrf() functions.
+// Note that this function can only be used for general, non-adapted matrices with \c float or
+// \c double element type. The attempt to call the function with any adapted matrix or matrices
+// of any other element type results in a compile time error!\n
+//
+// The \a m-by-\a m \a Q matrix is stored within the given matrix \a A:
+
+   \code
+   // TODO: update example
+   using blaze::DynamicMatrix;
+   using blaze::columnMajor;
+
+   DynamicMatrix<double,columnMajor> A;
+   DynamicVector<double> tau;
+   // ... Resizing and initialization
+
+   geqrf( A, tau.data() );  // Performing the QR decomposition
+   org2r( A, k, tau.data() );  // Reconstructing the Q matrix
+
+   const int m( A.rows() );
+   const int n( A.columns() );
+
+   DynamicMatrix<double,columnMajor> Q( submatrix( A, 0UL, 0UL, m, min(m,n) ) );
+   \endcode
+
+// For more information on the org2r() functions (i.e. sorg2r() and dorg2r()) see the LAPACK
+// online documentation browser:
+//
+//        http://www.netlib.org/lapack/explore-html/
+//
+// \note This function can only be used if a fitting LAPACK library, which supports this function,
+// is available and linked to the executable. Otherwise a call to this function will result in a
+// linker error.
+*/
+template< typename MT, bool SO >
+inline void org2r( DenseMatrix<MT,SO>& A, blas_int_t k, const ElementType_t<MT>* tau )
+{
+   BLAZE_CONSTRAINT_MUST_NOT_BE_ADAPTOR_TYPE( MT );
+   BLAZE_CONSTRAINT_MUST_NOT_BE_COMPUTATION_TYPE( MT );
+   BLAZE_CONSTRAINT_MUST_HAVE_MUTABLE_DATA_ACCESS( MT );
+   BLAZE_CONSTRAINT_MUST_BE_CONTIGUOUS_TYPE( MT );
+   BLAZE_CONSTRAINT_MUST_BE_BLAS_COMPATIBLE_TYPE( ElementType_t<MT> );
+   BLAZE_CONSTRAINT_MUST_BE_BUILTIN_TYPE( ElementType_t<MT> );
+
+   using ET = ElementType_t<MT>;
+
+   blas_int_t const m   ( numeric_cast<blas_int_t>( SO ? (~A).rows() : (~A).columns() ) );
+   blas_int_t const n   ( numeric_cast<blas_int_t>( SO ? (~A).columns() : (~A).rows() ) );
+   blas_int_t const lda ( numeric_cast<blas_int_t>( (~A).spacing() ) );
+   blas_int_t info( 0 );
+
+   if( k == 0 ) {
+      return;
+   }
+
+   const std::unique_ptr<ET[]> work( new ET[n] );
+
+   if( SO == columnMajor ) {
+      org2r( m, n, k, (~A).data(), lda, tau, work.get(), &info );
+   }
+   else {
+      // NOTE: not sure if this is going to work properly for row-major matrices!
+      // orgr2( m, n, k, (~A).data(), lda, tau, work.get(), &info );
+      BLAZE_THROW_LOGIC_ERROR("org2r() for row-major matrices not implemented");
    }
 
    BLAZE_INTERNAL_ASSERT( info == 0, "Invalid argument for Q reconstruction" );

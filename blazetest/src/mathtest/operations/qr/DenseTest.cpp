@@ -108,15 +108,27 @@ void DenseTest::testGeneral()
 {
    //testRandom< blaze::DynamicMatrix<float,blaze::rowMajor   > >();
    //testRandom< blaze::DynamicMatrix<float,blaze::columnMajor> >();
-
+   
    testRandom< blaze::DynamicMatrix<double,blaze::rowMajor   > >();
    testRandom< blaze::DynamicMatrix<double,blaze::columnMajor> >();
-
+   
    //testRandom< blaze::DynamicMatrix<cfloat,blaze::rowMajor   > >();
    //testRandom< blaze::DynamicMatrix<cfloat,blaze::columnMajor> >();
-
+   
    testRandom< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > >();
    testRandom< blaze::DynamicMatrix<cdouble,blaze::columnMajor> >();
+   
+   testQReconstruction< blaze::DynamicMatrix<float,blaze::columnMajor> >();
+   testQReconstruction< blaze::DynamicMatrix<float,blaze::rowMajor> >();
+
+   testQReconstruction< blaze::DynamicMatrix<double,blaze::columnMajor> >();
+   testQReconstruction< blaze::DynamicMatrix<double,blaze::rowMajor> >();
+
+   // testQReconstruction< blaze::DynamicMatrix<cfloat,blaze::columnMajor> >();
+   // testQReconstruction< blaze::DynamicMatrix<cfloat,blaze::rowMajor> >();
+
+   // testQReconstruction< blaze::DynamicMatrix<cdouble,blaze::columnMajor> >();
+   // testQReconstruction< blaze::DynamicMatrix<cdouble,blaze::rowMajor> >();
 }
 //*************************************************************************************************
 
@@ -134,15 +146,21 @@ void DenseTest::testSymmetric()
 {
    //testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
    //testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
-
+   
    testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
    testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
-
+   
    //testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<cfloat,blaze::rowMajor   > > >();
    //testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<cfloat,blaze::columnMajor> > >();
 
    testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::SymmetricMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::SymmetricMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::SymmetricMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::SymmetricMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::SymmetricMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -169,6 +187,12 @@ void DenseTest::testHermitian()
 
    testRandom< blaze::HermitianMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::HermitianMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::HermitianMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::HermitianMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::HermitianMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::HermitianMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -195,6 +219,12 @@ void DenseTest::testLower()
 
    testRandom< blaze::LowerMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::LowerMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::LowerMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::LowerMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::LowerMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::LowerMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -221,6 +251,12 @@ void DenseTest::testUniLower()
 
    testRandom< blaze::UniLowerMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::UniLowerMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UniLowerMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UniLowerMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UniLowerMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UniLowerMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -247,6 +283,12 @@ void DenseTest::testUpper()
 
    testRandom< blaze::UpperMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::UpperMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UpperMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UpperMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UpperMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UpperMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -273,6 +315,12 @@ void DenseTest::testUniUpper()
 
    testRandom< blaze::UniUpperMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::UniUpperMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UniUpperMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UniUpperMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::UniUpperMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::UniUpperMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 
@@ -299,6 +347,12 @@ void DenseTest::testDiagonal()
 
    testRandom< blaze::DiagonalMatrix< blaze::DynamicMatrix<cdouble,blaze::rowMajor   > > >();
    testRandom< blaze::DiagonalMatrix< blaze::DynamicMatrix<cdouble,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::DiagonalMatrix< blaze::DynamicMatrix<float,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::DiagonalMatrix< blaze::DynamicMatrix<float,blaze::columnMajor> > >();
+
+   testQReconstruction< blaze::DiagonalMatrix< blaze::DynamicMatrix<double,blaze::rowMajor   > > >();
+   testQReconstruction< blaze::DiagonalMatrix< blaze::DynamicMatrix<double,blaze::columnMajor> > >();
 }
 //*************************************************************************************************
 

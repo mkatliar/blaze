@@ -54,6 +54,7 @@
 #include <blaze/math/lapack/geqrf.h>
 #include <blaze/math/lapack/orgqr.h>
 #include <blaze/math/lapack/ungqr.h>
+#include <blaze/math/lapack/org2r.h>
 #include <blaze/math/typetraits/IsResizable.h>
 #include <blaze/math/typetraits/IsSquare.h>
 #include <blaze/math/views/Submatrix.h>
@@ -138,7 +139,7 @@ inline auto qr_backend( MT1& A, const ElementType_t<MT1>* tau )
 
                               \f[ A = Q \cdot R, \f]
 
-// where \c Q is a general \a m-by-min(\a m,\a n) matrix and \c R is an upper trapezoidal
+// where \c Q is a \a m-by-min(\a m,\a n) matrix with orthogonal columns and \c R is an upper trapezoidal
 // min(\a m,\a n)-by-\a n matrix. The decomposition is written to the two distinct matrices
 // \c Q and \c R, which are resized to the correct dimensions (if possible and necessary).
 //
@@ -237,6 +238,125 @@ void qr( const DenseMatrix<MT1,SO1>& A, DenseMatrix<MT2,SO2>& Q, DenseMatrix<MT3
 
       qr_backend( *Q, tau.get() );
    }
+}
+//*************************************************************************************************
+
+
+//*************************************************************************************************
+/*!\brief QR decomposition of the given dense matrix.
+// \ingroup dense_matrix
+//
+// \param A The matrix to be decomposed.
+// \param Q The resulting \c Q matrix.
+// \param R The resulting \c R matrix.
+// \param p The number of columns of \c Q matrix to be reconstructed.
+// \return void
+// \exception std::invalid_argument Dimensions of fixed size matrix do not match.
+// \exception std::invalid_argument Square matrix cannot be resized to m-by-n.
+// \exception std::invalid_argument p is not in the [min(m, n), m] range.
+//
+// This function performs the dense matrix QR decomposition of a general \a m-by-\a n matrix.
+// The resulting decomposition has the form
+
+                              \f[ A = Q \cdot R, \f]
+
+// where \c Q is a \a m-by-\a p matrix with orthogonal columns and \c R is an upper trapezoidal
+// \a p-by-\a n matrix. The decomposition is written to the two distinct matrices
+// \c Q and \c R, which are resized to the correct dimensions (if possible and necessary).
+//
+// The function fails if ...
+//
+//  - ... either \a Q or \a R are fixed size matrices and the dimensions don't match;
+//  - ... \a R is a compile time square matrix, but is required to be non-square.
+//
+// In all failure cases a \a std::invalid_argument exception is thrown.
+//
+// Example:
+
+   \code
+   blaze::DynamicMatrix<double,blaze::columnMajor> A( 32, 16 );
+   // ... Initialization of A
+
+   blaze::DynamicMatrix<double,blaze::columnMajor> Q( 32, 20 );
+   blaze::DynamicMatrix<double,blaze::columnMajor> R( 20, 16 );
+
+   qr( A, Q, R, 20 );
+
+   assert( columns( Q ) == 20 );
+   assert( rows( R ) == 20 );
+   assert( A == Q * R );
+   \endcode
+
+// \note This function only works for matrices with \c float, \c double, \c complex<float>, or
+// \c complex<double> element type. The attempt to call the function with matrices of any other
+// element type results in a compile time error!
+//
+// \note This function can only be used if a fitting LAPACK library is available and linked to
+// the executable. Otherwise a call to this function will result in a linker error.
+*/
+template< typename MT1  // Type of matrix A
+        , bool SO1      // Storage order of matrix A
+        , typename MT2  // Type of matrix Q
+        , bool SO2      // Storage order of matrix Q
+        , typename MT3  // Type of matrix R
+        , bool SO3 >    // Storage order of matrix R
+void qr( const DenseMatrix<MT1,SO1>& A, DenseMatrix<MT2,SO2>& Q, DenseMatrix<MT3,SO3>& R, size_t p )
+{
+   BLAZE_CONSTRAINT_MUST_NOT_BE_STRICTLY_TRIANGULAR_MATRIX_TYPE( MT1 );
+   BLAZE_CONSTRAINT_MUST_BE_BLAS_COMPATIBLE_TYPE( ElementType_t<MT1> );
+
+   BLAZE_CONSTRAINT_MUST_NOT_BE_ADAPTOR_TYPE( MT2 );
+   BLAZE_CONSTRAINT_MUST_BE_BLAS_COMPATIBLE_TYPE( ElementType_t<MT2> );
+
+   BLAZE_CONSTRAINT_MUST_NOT_BE_SYMMETRIC_MATRIX_TYPE( MT3 );
+   BLAZE_CONSTRAINT_MUST_NOT_BE_HERMITIAN_MATRIX_TYPE( MT3 );
+   BLAZE_CONSTRAINT_MUST_NOT_BE_UNITRIANGULAR_MATRIX_TYPE( MT3 );
+   BLAZE_CONSTRAINT_MUST_NOT_BE_LOWER_MATRIX_TYPE( MT3 );
+   BLAZE_CONSTRAINT_MUST_BE_BLAS_COMPATIBLE_TYPE( ElementType_t<MT3> );
+
+   using ET1 = ElementType_t<MT1>;
+
+   const size_t m( (~A).rows() );
+   const size_t n( (~A).columns() );
+   const size_t mindim( min( m, n ) );
+
+   if( ( !IsResizable_v<MT2> && ( (~Q).rows() != m || (~Q).columns() != p ) ) ||
+       ( !IsResizable_v<MT3> && ( (~R).rows() != p || (~R).columns() != n ) ) ) {
+      BLAZE_THROW_INVALID_ARGUMENT( "Dimensions of fixed size matrix do not match" );
+   }
+
+   if( !( mindim <= p && p <= m ) )
+      BLAZE_THROW_INVALID_ARGUMENT( "p must be in the range [min(m, n), m]");
+
+   if( IsSquare_v<MT3> && p != n ) {
+      BLAZE_THROW_INVALID_ARGUMENT( "Square matrix cannot be resized to p-by-n" );
+   }
+
+   // Non-optimized version. Copy A to a temporary column-major work matrix.
+   DynamicMatrix<ET1, columnMajor> A_work( A );
+
+   const std::unique_ptr<ET1[]> tau( new ET1[mindim] );
+   geqrf( A_work, tau.get() );
+
+   resize( ~R, p, n, false );
+   for( size_t i = 0; i < p; ++i )
+   {
+      // Reset the lower-triangular part of R.
+      for( size_t j = 0; j < i && j < n; ++j )
+         reset( (~R)(i, j) );
+
+      // Copy the diagonal and the upper-triangular part of A_work to R.
+      for( size_t j = i; j < n; ++j )
+         (~R)(i, j) = (~A_work)(i, j);
+   }
+
+   // Reconstruct the Q matrix.
+   // Non-optimized version. Create a temporary column-major work matrix for Q.
+   DynamicMatrix<ET1, columnMajor> Q_work(m, p);
+   submatrix(Q_work, 0, 0, m, mindim) = submatrix(A_work, 0, 0, m, mindim);
+   org2r(Q_work, mindim, tau.get());
+
+   ~Q = Q_work;
 }
 //*************************************************************************************************
 

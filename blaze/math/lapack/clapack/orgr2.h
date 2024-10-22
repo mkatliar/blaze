@@ -93,9 +93,9 @@ void orgr2( blas_int_t m, blas_int_t n, blas_int_t k, double* A, blas_int_t lda,
 /*!\brief LAPACK kernel for the reconstruction of the orthogonal matrix Q from a RQ decomposition.
 // \ingroup lapack_decomposition
 //
-// \param m The number of rows of the given matrix \f$[0..n)\f$.
-// \param n The number of columns of the given matrix \f$[0..\infty)\f$.
-// \param k The number of elementary reflectors, whose product defines the matrix \f$[0..m)\f$.
+// \param m The number of rows of the given matrix \f$[0..\infty)\f$.
+// \param n The number of columns of the given matrix \f$[m..\infty)\f$.
+// \param k The number of elementary reflectors, whose product defines the matrix \f$[0..m]\f$.
 // \param A Pointer to the first element of the single precision column-major matrix.
 // \param lda The total number of elements between two columns of the matrix \f$[0..\infty)\f$.
 // \param tau Array for the scalar factors of the elementary reflectors; size >= min( \a m, \a n ).
@@ -135,9 +135,9 @@ inline void orgr2( blas_int_t m, blas_int_t n, blas_int_t k, float* A, blas_int_
 /*!\brief LAPACK kernel for the reconstruction of the orthogonal matrix Q from a RQ decomposition.
 // \ingroup lapack_decomposition
 //
-// \param m The number of rows of the given matrix \f$[0..n)\f$.
-// \param n The number of columns of the given matrix \f$[0..\infty)\f$.
-// \param k The number of elementary reflectors, whose product defines the matrix \f$[0..m)\f$.
+// \param m The number of rows of the given matrix \f$[0..\infty)\f$.
+// \param n The number of columns of the given matrix \f$[m..\infty)\f$.
+// \param k The number of elementary reflectors, whose product defines the matrix \f$[0..m]\f$.
 // \param A Pointer to the first element of the double precision column-major matrix.
 // \param lda The total number of elements between two columns of the matrix \f$[0..\infty)\f$.
 // \param tau Array for the scalar factors of the elementary reflectors; size >= min( \a m, \a n ).
