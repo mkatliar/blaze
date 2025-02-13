@@ -46,3 +46,20 @@ def dataPtrFromAlignedArray(aligned_array):
 	"""
 	element_type = aligned_array.type.template_argument(0)
 	return aligned_array['v_'].cast(element_type.pointer())
+
+
+def cppLiteralToInt(literal: str) -> int:
+    """ Remove C++ integer suffixes (U, L, UL, LL, ULL, etc.)
+	"""
+    stripped = re.sub(r'[uUlL]+$', '', literal)
+
+    # Detect hexadecimal, octal, or binary literals and convert accordingly
+    if stripped.startswith("0x") or stripped.startswith("0X"):
+        return int(stripped, 16)
+    elif stripped.startswith("0b") or stripped.startswith("0B"):
+        return int(stripped, 2)
+    elif stripped.startswith("0") and stripped != "0":  # Octal (but not just "0")
+        return int(stripped, 8)
+
+	 # Default to decimal conversion
+    return int(stripped)

@@ -1,7 +1,7 @@
 """ Pretty printers for dense vector classes
 """
 
-from .util import stripType, templateParams, strToBool, dataPtrFromAlignedArray
+from .util import stripType, templateParams, strToBool, dataPtrFromAlignedArray, cppLiteralToInt
 
 
 class DenseVectorPrinter:
@@ -35,13 +35,13 @@ class StaticVectorPrinter(DenseVectorPrinter):
 		self.type = stripType(val.type)
 		template_params = templateParams(self.type)
 
-		self.size = int(template_params[1])		
-		self.rowVector = strToBool(template_params[2])		
-		self.elementType = self.type.template_argument(0)	
+		self.size = cppLiteralToInt(template_params[1])
+		self.rowVector = strToBool(template_params[2])
+		self.elementType = self.type.template_argument(0)
 		self.val = val
 		self.data = dataPtrFromAlignedArray(self.val['v_'])
 
-		
+
 	def to_string(self):
 		return "StaticVector<{0}, {1}, {2}>".format(
 			self.elementType, self.size, self.transposeFlag())
@@ -57,13 +57,13 @@ class HybridVectorPrinter(DenseVectorPrinter):
 		template_params = templateParams(self.type)
 
 		self.size = val['size_']
-		self.maxSize = int(template_params[1])
-		self.rowVector = strToBool(template_params[2])		
-		self.elementType = self.type.template_argument(0)		
+		self.maxSize = cppLiteralToInt(template_params[1])
+		self.rowVector = strToBool(template_params[2])
+		self.elementType = self.type.template_argument(0)
 		self.val = val
 		self.data = dataPtrFromAlignedArray(self.val['v_'])
 
-		
+
 	def to_string(self):
 		return "HybridVector<{0}, {1}, {2}>".format(
 			self.elementType, self.maxSize, self.transposeFlag())
@@ -77,14 +77,14 @@ class DynamicVectorPrinter(DenseVectorPrinter):
 
 		self.type = stripType(val.type)
 		template_params = templateParams(self.type)
-		
-		self.size = val['size_']		
-		self.rowVector = strToBool(template_params[1])		
+
+		self.size = val['size_']
+		self.rowVector = strToBool(template_params[1])
 		self.elementType = self.type.template_argument(0)
 		self.val = val
 		self.data = self.val['v_']
-			
-	
+
+
 	def to_string(self):
 		return "DynamicVector<{0}, {1}>".format(self.elementType, self.transposeFlag())
 
@@ -97,12 +97,12 @@ class CustomVectorPrinter(DenseVectorPrinter):
 
 		self.type = stripType(val.type)
 		template_params = templateParams(self.type)
-		
+
 		self.size = val['size_']
 		self.aligned = strToBool(template_params[1])
 		self.padded = strToBool(template_params[2])
-		self.rowVector = strToBool(template_params[3])		
-		self.elementType = self.type.template_argument(0)		
+		self.rowVector = strToBool(template_params[3])
+		self.elementType = self.type.template_argument(0)
 		self.val = val
 		self.data = self.val['v_']
 
@@ -113,8 +113,8 @@ class CustomVectorPrinter(DenseVectorPrinter):
 
 	def padding(self):
 		return 'padded' if self.padded else 'unpadded'
-			
-	
+
+
 	def to_string(self):
 		return "CustomVector<{0}, {1}, {2}, {3}>".format(
 			self.elementType, self.alignment(), self.padding(), self.transposeFlag())
